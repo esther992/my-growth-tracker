@@ -19,3 +19,11 @@ export interface ScheduleEntry {
 }
 export interface Reflection { wins: string; blockers: string; nextWeek: string }
 export interface CareerItem { id: string; title: string; description: string; completed: boolean }
+export interface JobDescription {
+  id: string;
+  role: string;
+  company: string;
+  source: string;
+  content: string;
+  savedAt: string;
+}

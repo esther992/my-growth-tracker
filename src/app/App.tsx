@@ -10,6 +10,7 @@ import CareerPage from '../features/career/CareerPage';
 import SchedulePage from '../features/schedule/SchedulePage';
 import WeeklyReviewPage from '../features/review/WeeklyReviewPage';
 import LaterIdeasPage from '../features/later/LaterIdeasPage';
+import InterviewPrepPage from '../features/interview/InterviewPrepPage';
 export default function App(){
  const [page,setPage]=useState<Page>('Overview'); const {tasks,addTask,toggleTask,deleteTask}=useTasks();
  const content=()=>{
@@ -19,6 +20,7 @@ export default function App(){
    case 'Certifications': return <CertificationsPage/>;
    case 'AI learning': return <AiLearningPage/>;
    case 'Career switch': return <CareerPage/>;
+   case 'Interview prep': return <InterviewPrepPage/>;
    case 'My schedule': return <SchedulePage/>;
    case 'Weekly review': return <WeeklyReviewPage tasks={tasks} onToggle={toggleTask} onDelete={deleteTask}/>;
    case 'Later ideas': return <LaterIdeasPage/>;

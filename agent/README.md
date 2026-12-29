@@ -10,5 +10,5 @@ python -m venv .venv
 pip install -e .
 ```
 
-Set `OLLAMA_BASE_URL` and `OLLAMA_MODEL` in the backend environment if needed.
-The default model is `qwen2.5:3b`. No API key is required.
+Set `GEMINI_API_KEY` in the backend environment. `GEMINI_MODEL` defaults to
+`gemini-2.0-flash`. Never commit the real key.

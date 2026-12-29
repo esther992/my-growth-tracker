@@ -3,7 +3,7 @@ import { BellRing, CheckCircle2, Clock3, Plus, Trash2 } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import QuickTaskButton from '../../components/tasks/QuickTaskButton';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
-import type { ApplicationStatus, InterviewDifficulty, InterviewQuestion, InterviewTopic, JobApplication, JobDescription, PortfolioProject, PortfolioStatus, TaskCategory } from '../../types';
+import type { ApplicationStatus, CareerAnalysisResult, InterviewDifficulty, InterviewQuestion, InterviewTopic, JobApplication, JobDescription, PortfolioProject, PortfolioStatus, TaskCategory } from '../../types';
 
 const steps=[
  ['01','Collect job descriptions','Save real job descriptions for roles you want to target.'],
@@ -71,7 +71,40 @@ export default function CareerPage({onAddTask}:{onAddTask:(title:string,category
  const [skillLevel,setSkillLevel]=useState<Skill['level']>('Learning');
  const [skillEvidence,setSkillEvidence]=useState('');
  const [skillNextAction,setSkillNextAction]=useState('');
+ const [selectedJdIds,setSelectedJdIds]=useState<string[]>([]);
+ const [selectedProjectIds,setSelectedProjectIds]=useState<string[]>([]);
+ const [analysisConsent,setAnalysisConsent]=useState(false);
+ const [analysisLoading,setAnalysisLoading]=useState(false);
+ const [analysisResult,setAnalysisResult]=useState<CareerAnalysisResult|null>(null);
+ const [analysisError,setAnalysisError]=useState('');
  const suggestions=useMemo(()=>suggestedSkills(descriptions),[descriptions]);
+
+ const analyzeCareer=async()=>{
+  setAnalysisError('');
+  setAnalysisResult(null);
+  if(!analysisConsent||selectedJdIds.length===0)return;
+  setAnalysisLoading(true);
+  try {
+   const response=await fetch(`${import.meta.env.VITE_API_URL||'http://localhost:8000'}/api/career/analyze`,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+     jobDescriptions:descriptions.filter(item=>selectedJdIds.includes(item.id)).map(item=>({role:item.role,company:item.company,content:item.content})),
+     projects:projects.filter(item=>selectedProjectIds.includes(item.id)).map(item=>({name:item.name,goal:item.goal,technologies:item.technologies,proof:item.proof})),
+     skills:skills.map(item=>({name:item.name,level:item.level}))
+    })
+   });
+   if(!response.ok){
+    const error=await response.json().catch(()=>({detail:'Analysis failed'}));
+    throw new Error(error.detail||'Analysis failed');
+   }
+   setAnalysisResult(await response.json());
+  } catch(error){
+   setAnalysisError(error instanceof Error?error.message:'Analysis failed');
+  } finally {
+   setAnalysisLoading(false);
+  }
+ };
 
  const completeReminder=(id:string)=>setReminders(reminders.map(reminder=>reminder.id===id?{...reminder,completedAt:dateValue()}:reminder));
  const addReminder=()=>{const title=customTitle.trim();if(!title)return;setReminders([{id:crypto.randomUUID(),title,detail:'Custom career reminder.',interval:customInterval},...reminders]);setCustomTitle('');};
@@ -161,6 +194,27 @@ export default function CareerPage({onAddTask}:{onAddTask:(title:string,category
     <QuickTaskButton category="Career switch" title={`Practice interview question: ${item.question}`} onAdd={onAddTask}/>
    </article>)}</div>}
   </section>
+
+   <section className="panel">
+    <div className="panelHeading"><div><h2>Private career analysis</h2><p>Selected JD, project, and skill summaries are sent only when you consent.</p></div></div>
+    {descriptions.length===0?<div className="emptyState">Save at least one job description before using analysis.</div>:<>
+     <div className="analysisSelectors">
+      <div><b>Job descriptions</b>{descriptions.map(item=><label key={item.id}><input type="checkbox" checked={selectedJdIds.includes(item.id)} onChange={event=>setSelectedJdIds(event.target.checked?[...selectedJdIds,item.id]:selectedJdIds.filter(id=>id!==item.id))}/>{item.role}{item.company?` · ${item.company}`:''}</label>)}</div>
+      <div><b>Projects</b>{projects.length===0?<small>No portfolio projects saved.</small>:projects.map(item=><label key={item.id}><input type="checkbox" checked={selectedProjectIds.includes(item.id)} onChange={event=>setSelectedProjectIds(event.target.checked?[...selectedProjectIds,item.id]:selectedProjectIds.filter(id=>id!==item.id))}/>{item.name}</label>)}</div>
+     </div>
+     <label className="analysisConsent"><input type="checkbox" checked={analysisConsent} onChange={event=>setAnalysisConsent(event.target.checked)}/> I consent to sending only my selected career summaries to the configured Gemini backend for analysis.</label>
+     <button className="primaryButton" onClick={analyzeCareer} disabled={!analysisConsent||selectedJdIds.length===0||analysisLoading}>{analysisLoading?'Analyzing...':'Analyze selected career data'}</button>
+    </>}
+    {analysisError&&<div className="analysisError">{analysisError}</div>}
+    {analysisResult&&<div className="analysisResults">
+     <div><h3>Key requirements</h3><ul>{analysisResult.keyRequirements.map(item=><li key={item}>{item}</li>)}</ul></div>
+     <div><h3>Skill gaps</h3><ul>{analysisResult.skillGaps.map(item=><li key={item}>{item}</li>)}</ul></div>
+     <div><h3>Project matches</h3>{analysisResult.projectMatches.map(item=><article key={item.project}><b>{item.project}</b><p><strong>Addresses:</strong> {item.requirementsAddressed.join(', ')||'None identified'}</p><p><strong>Missing evidence:</strong> {item.missingEvidence.join(', ')||'None identified'}</p></article>)}</div>
+     <div><h3>Seven-day plan</h3><ol>{analysisResult.sevenDayPlan.map(item=><li key={item}>{item}</li>)}</ol></div>
+     <div><h3>LinkedIn draft</h3><textarea readOnly value={analysisResult.linkedinDraft}/></div>
+     <div><h3>Naukri draft</h3><textarea readOnly value={analysisResult.naukriDraft}/></div>
+    </div>}
+   </section>
 
   <section className="panel">
    <div className="panelHeading"><div><h2>Application tracker</h2><p>{applications.length} applications · {followUps} follow-up{followUps===1?'':'s'} due</p></div></div>

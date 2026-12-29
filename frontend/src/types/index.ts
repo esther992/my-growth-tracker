@@ -61,3 +61,15 @@ export interface InterviewQuestion {
   confidence: number;
   lastPracticed: string;
 }
+export interface CareerAnalysisResult {
+  keyRequirements: string[];
+  skillGaps: string[];
+  projectMatches: Array<{
+    project: string;
+    requirementsAddressed: string[];
+    missingEvidence: string[];
+  }>;
+  sevenDayPlan: string[];
+  linkedinDraft: string;
+  naukriDraft: string;
+}

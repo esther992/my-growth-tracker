@@ -13,13 +13,7 @@ pip install -e .
 copy .env.example .env
 ```
 
-Install Ollama and download the configured model:
-
-```powershell
-ollama pull qwen2.5:3b
-```
-
-Then run:
+Create a new Gemini API key, place it in `.env`, and run:
 
 ```bash
 uvicorn app.main:app --reload

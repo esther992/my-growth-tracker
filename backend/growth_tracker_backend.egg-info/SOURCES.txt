@@ -1,0 +1,9 @@
+README.md
+pyproject.toml
+app/__init__.py
+app/main.py
+growth_tracker_backend.egg-info/PKG-INFO
+growth_tracker_backend.egg-info/SOURCES.txt
+growth_tracker_backend.egg-info/dependency_links.txt
+growth_tracker_backend.egg-info/requires.txt
+growth_tracker_backend.egg-info/top_level.txt

@@ -1,5 +1,11 @@
-node_modules/
-dist/
+frontend/node_modules/
+frontend/dist/
+backend/.venv/
+backend/__pycache__/
+backend/.env
+agent/.venv/
+agent/__pycache__/
+.vite/
 .env
 .env.local
 *.log

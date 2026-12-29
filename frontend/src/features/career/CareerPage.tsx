@@ -85,7 +85,7 @@ export default function CareerPage({onAddTask}:{onAddTask:(title:string,category
   if(!analysisConsent||selectedJdIds.length===0)return;
   setAnalysisLoading(true);
   try {
-   const response=await fetch(`${import.meta.env.VITE_API_URL||'http://localhost:8000'}/api/career/analyze`,{
+   const response=await fetch(`${import.meta.env.VITE_API_URL||'http://localhost:8001'}/api/career/analyze`,{
     method:'POST',
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify({

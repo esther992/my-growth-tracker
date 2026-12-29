@@ -31,6 +31,17 @@ export interface JobApplication {
   recruiter: string;
   notes: string;
 }
+export type PortfolioStatus = 'Idea' | 'In progress' | 'Completed' | 'On hold';
+export interface PortfolioProject {
+  id: string;
+  name: string;
+  goal: string;
+  githubUrl: string;
+  demoUrl: string;
+  technologies: string;
+  status: PortfolioStatus;
+  proof: string;
+}
 export interface JobDescription {
   id: string;
   role: string;
@@ -38,4 +49,15 @@ export interface JobDescription {
   source: string;
   content: string;
   savedAt: string;
+}
+export type InterviewTopic = 'Claude/API' | 'Coding' | 'System design' | 'Behavioral' | 'Projects' | 'Other';
+export type InterviewDifficulty = 'Easy' | 'Medium' | 'Hard';
+export interface InterviewQuestion {
+  id: string;
+  question: string;
+  topic: InterviewTopic;
+  difficulty: InterviewDifficulty;
+  answer: string;
+  confidence: number;
+  lastPracticed: string;
 }

@@ -1,0 +1,6 @@
+import { Check, Circle, Trash2 } from 'lucide-react';
+import type { Task } from '../../types';
+export default function TaskList({tasks,onToggle,onDelete,emptyText}:{tasks:Task[];onToggle:(id:string)=>void;onDelete:(id:string)=>void;emptyText:string}) {
+ if (!tasks.length) return <div className="emptyState">{emptyText}</div>;
+ return <div>{tasks.map(task=><div className="taskRow" key={task.id}><button className={`checkButton ${task.completed?'checked':''}`} onClick={()=>onToggle(task.id)} aria-label={task.completed?'Mark pending':'Mark completed'}>{task.completed?<Check size={15}/>:<Circle size={17}/>}</button><div className="taskDetails"><b className={task.completed?'struck':''}>{task.title}</b><small>{task.category} · Due {task.dueDate}</small></div><span className={`taskStatus ${task.completed?'done':'pending'}`}>{task.completed?'Completed':'Pending'}</span><button className="deleteButton" onClick={()=>onDelete(task.id)} aria-label="Delete task"><Trash2 size={15}/></button></div>)}</div>;
+}

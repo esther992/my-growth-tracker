@@ -1,0 +1,3 @@
+import PageHeader from '../../components/common/PageHeader';
+const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+export default function SchedulePage(){return <><PageHeader title="My schedule" subtitle="A flexible starting template. Replace these placeholders with your actual commitments."/><div className="scheduleGrid">{days.map((day,i)=><section className="panel" key={day}><h2>{day}</h2><span className="pill">{i<5?'Workday':'Weekend'}</span><p>{i<5?'Full-time job · usually around 10 AM–6/7 PM':'Teaching and personal commitments'}</p><small>Add actual class times and available study windows in a future schedule editor.</small></section>)}</div></>;}

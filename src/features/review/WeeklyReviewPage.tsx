@@ -1,0 +1,10 @@
+import { useState } from 'react';
+import PageHeader from '../../components/common/PageHeader';
+import TaskList from '../../components/tasks/TaskList';
+import type { Task } from '../../types';
+import { useLocalStorage } from '../../hooks/useLocalStorage';
+export default function WeeklyReviewPage({tasks,onToggle,onDelete}:{tasks:Task[];onToggle:(id:string)=>void;onDelete:(id:string)=>void}) {
+ const [review,setReview]=useLocalStorage('mgt.weekly-reflection',{wins:'',blockers:'',nextWeek:''});
+ const completed=tasks.filter(t=>t.completed); const pending=tasks.filter(t=>!t.completed);
+ return <><PageHeader title="Weekly review" subtitle="Review what you finished, what remains and what you want to adjust."/><div className="stats"><div className="stat"><small>TASKS COMPLETED</small><b>{completed.length}</b><span>all saved tasks</span></div><div className="stat"><small>TASKS PENDING</small><b>{pending.length}</b><span>still open</span></div><div className="stat"><small>COMPLETION RATE</small><b>{tasks.length?Math.round(completed.length/tasks.length*100):0}%</b><span>across saved tasks</span></div></div><section className="panel"><h2>Completed tasks</h2><TaskList tasks={completed} onToggle={onToggle} onDelete={onDelete} emptyText="No completed tasks yet."/></section><section className="panel"><h2>Pending tasks</h2><TaskList tasks={pending} onToggle={onToggle} onDelete={onDelete} emptyText="No pending tasks. Great work!"/></section><section className="panel reflection"><h2>Weekly reflection</h2>{([['wins','What did I learn or complete this week?'],['blockers','What got in the way, and what can I adjust?'],['nextWeek','What are my three realistic priorities for next week?']] as const).map(([key,label])=><label key={key}><b>{label}</b><textarea value={review[key]} onChange={e=>setReview({...review,[key]:e.target.value})}/></label>)}</section></>;
+}

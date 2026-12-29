@@ -19,6 +19,18 @@ export interface ScheduleEntry {
 }
 export interface Reflection { wins: string; blockers: string; nextWeek: string }
 export interface CareerItem { id: string; title: string; description: string; completed: boolean }
+export type ApplicationStatus = 'Saved' | 'Applied' | 'Screening' | 'Interview' | 'Offer' | 'Rejected' | 'Closed';
+export interface JobApplication {
+  id: string;
+  company: string;
+  role: string;
+  status: ApplicationStatus;
+  appliedAt: string;
+  followUpAt: string;
+  resumeVersion: string;
+  recruiter: string;
+  notes: string;
+}
 export interface JobDescription {
   id: string;
   role: string;

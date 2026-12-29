@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { BarChart3, BriefcaseBusiness, Plus, Trash2 } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
-import type { JobDescription } from '../../types';
+import QuickTaskButton from '../../components/tasks/QuickTaskButton';
+import type { JobDescription, TaskCategory } from '../../types';
 
 const stopWords = new Set('a about above after again against all am an and any are as at be because been before being below between both but by can could did do does doing down during each few for from further had has have having he her here hers herself him himself his how i if in into is it its itself just me more most my myself no nor not now of off on once only or other our ours ourselves out over own same she should so some such than that the their theirs them themselves then there these they this those through to too under until up very was we were what when where which while who whom why with would you your yours yourself yourselves'.split(' '));
 
@@ -39,7 +40,7 @@ function analyseDescriptions(descriptions: JobDescription[]) {
     .map(([keyword, count]) => ({ keyword, count }));
 }
 
-export default function InterviewPrepPage() {
+export default function InterviewPrepPage({onAddTask}:{onAddTask:(title:string,category:TaskCategory,date?:string)=>void}) {
   const [descriptions, setDescriptions] = useLocalStorage<JobDescription[]>('mgt.interview-jds', []);
   const [role, setRole] = useState('');
   const [company, setCompany] = useState('');
@@ -99,6 +100,7 @@ export default function InterviewPrepPage() {
           <div><h3>{item.role}</h3><small>{[item.company, item.source].filter(Boolean).join(' · ') || 'No company or source added'}</small></div>
           <button className="deleteButton" onClick={() => removeDescription(item.id)} aria-label={`Delete ${item.role}`}><Trash2 size={15}/></button>
         </div>
+        <QuickTaskButton category="Career switch" title={`Prepare for ${item.role}`} onAdd={onAddTask}/>
         <button className="textButton" onClick={() => setExpandedId(expandedId === item.id ? null : item.id)}>{expandedId === item.id ? 'Hide description' : 'View description'}</button>
         {expandedId === item.id && <pre className="jdContent">{item.content}</pre>}
       </article>)}

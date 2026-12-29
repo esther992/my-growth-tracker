@@ -17,10 +17,10 @@ export default function App(){
   switch(page){
    case 'Overview': return <OverviewPage tasks={tasks} onAdd={addTask} onToggle={toggleTask} onDelete={deleteTask} onNavigate={setPage}/>;
    case 'Tasks': return <TasksPage tasks={tasks} onAdd={addTask} onToggle={toggleTask} onDelete={deleteTask}/>;
-   case 'Certifications': return <CertificationsPage/>;
-   case 'AI learning': return <AiLearningPage/>;
-   case 'Career switch': return <CareerPage/>;
-   case 'Interview prep': return <InterviewPrepPage/>;
+   case 'Certifications': return <CertificationsPage onAddTask={addTask}/>;
+   case 'AI learning': return <AiLearningPage onAddTask={addTask}/>;
+   case 'Career switch': return <CareerPage onAddTask={addTask}/>;
+   case 'Interview prep': return <InterviewPrepPage onAddTask={addTask}/>;
    case 'My schedule': return <SchedulePage/>;
    case 'Weekly review': return <WeeklyReviewPage tasks={tasks} onToggle={toggleTask} onDelete={deleteTask}/>;
    case 'Later ideas': return <LaterIdeasPage/>;

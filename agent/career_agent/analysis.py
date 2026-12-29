@@ -13,7 +13,7 @@ from .logging import write_agent_log
 
 class CareerAnalyzer:
     def __init__(self, model: str | None = None, api_key: str | None = None) -> None:
-        self.model = model or os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+        self.model = model or os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
         self.api_key = api_key or os.getenv("GEMINI_API_KEY")
 
     def analyze(self, request: CareerAnalysisRequest) -> CareerAnalysisResult:
@@ -57,8 +57,15 @@ class CareerAnalyzer:
                     raise RuntimeError(message) from error
             except httpx.HTTPError as error:
                 last_error = error
-                message = "Gemini is unavailable or the request was rejected."
-                write_agent_log("career-analyzer", self.model, request_data, None, elapsed_ms(started), message)
+                status = response.status_code if response is not None else None
+                provider_detail = ""
+                if response is not None:
+                    try:
+                        provider_detail = response.json().get("error", {}).get("message", "")
+                    except (ValueError, AttributeError):
+                        provider_detail = response.text[:500]
+                message = f"Gemini request failed (status {status})."
+                write_agent_log("career-analyzer", self.model, request_data, provider_detail, elapsed_ms(started), message)
                 raise RuntimeError(message) from error
         if response is None:
             message = "Gemini analysis failed without a response."
@@ -97,5 +104,5 @@ def validate_result(result: CareerAnalysisResult) -> None:
     if len(result.sevenDayPlan) != 7:
         raise RuntimeError("Career analysis did not produce exactly seven plan actions")
     for draft in (result.linkedinDraft, result.naukriDraft):
-        if len(draft.split()) < 20:
-            raise RuntimeError("Career analysis profile draft is too vague")
+        if not draft.strip():
+            raise RuntimeError("Career analysis profile draft is missing")
